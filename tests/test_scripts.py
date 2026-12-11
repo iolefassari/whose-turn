@@ -7,6 +7,7 @@ import pandas as pd
 import soundfile as sf
 
 from synthetic import SR, build_meeting
+from whoseturn.annotation import TIER, read_textgrid, write_textgrid
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,3 +55,39 @@ def test_download_check_and_pause_detection(tmp_path, capsys):
     assert summary.loc["pauses recovered", "with pauses from audio"] == 4
     events = pd.read_csv(run / "events.csv")
     assert set(events.meeting) == {"XS0001a", "XS0002a"}
+
+
+def test_annotation_sample_and_scores(tmp_path, capsys):
+    """Export clips for annotation, annotate them with the pauses built into the synthetic meeting, score."""
+    setup, audio = fake_corpus(tmp_path)
+    run = tmp_path / "run"
+    run_script("05_detect_pauses.py", "--setup", str(setup), "--audio", str(audio), "--run", str(run),
+               "--meetings", "XS0001a")
+    run_script("06_annotation_sample.py", "--setup", str(setup), "--audio", str(audio), "--run", str(run),
+               "--meetings", "XS0001a", "--per-speaker", "3", "--min-s", "1")
+    folder = run / "annotation"
+    manifest = pd.read_csv(folder / "manifest.csv")
+    # S1 talks alone 1.0-6.2 s; S2 alone 8.0-9.85, 10.65-12.0 and 13.0-16.0 (S1 talks over the middle)
+    assert manifest[["speaker", "start", "end"]].values.tolist() == [
+        ["S1", 1.0, 6.2], ["S2", 8.0, 9.85], ["S2", 10.65, 12.0], ["S2", 13.0, 16.0]]
+    assert (folder / "README.txt").exists()
+    for c in manifest.itertuples():
+        info = sf.info(str(folder / f"{c.clip_id}.wav"))
+        assert abs(info.duration - c.dur_s) < 0.001
+        assert read_textgrid(folder / f"{c.clip_id}.TextGrid") == {TIER: []}
+
+    # the annotator's work, in clip time: the pauses that build_meeting put there
+    marks = {"clip01": [(2.0, 2.3, "p"), (3.5, 3.6, "p"), (5.0, 5.2, "p")],   # 0.3 s pause, 0.1 s gap, late segment end
+             "clip04": [(1.0, 1.3, "b")]}                                      # the pause with a click in it
+    for c in manifest.itertuples():
+        write_textgrid(folder / f"{c.clip_id}.TextGrid", c.dur_s, {TIER: marks.get(c.clip_id, [])})
+    capsys.readouterr()
+    run_script("07_score_annotation.py", "--annotation", str(folder), "--pauses", str(run / "pauses.csv"),
+               "--out", str(run / "validation"))
+    assert "criterion met" in capsys.readouterr().out
+    scores = pd.read_csv(run / "validation" / "scores.csv").set_index("quantity")
+    assert scores.loc["precision: detected pauses that are real", "value"] == 1.0
+    assert scores.loc["recall: annotated pauses found", "value"] == 1.0
+    assert scores.loc["recall: annotated pauses found", "n"] == 2
+    edges = pd.read_csv(run / "validation" / "edges.csv")
+    assert (edges.error_s.abs() <= 0.011).all()                 # the trimmed segment end lands on the annotated one

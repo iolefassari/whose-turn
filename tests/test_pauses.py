@@ -68,3 +68,11 @@ def test_listening_sample_is_stratified():
     s = sample_for_listening(p, per_bin=4)
     assert s.length.value_counts().to_dict() == {"short (0.2-0.35 s)": 4, "medium (0.35-0.7 s)": 4, "long (0.7 s or more)": 2}
     assert PauseConfig().min_pause_s == 0.2
+
+
+def test_listening_sample_leaves_out_the_annotation_clips():
+    rows = [("M", "A", 10.0 * i, 10.0 * i + d, "internal", d) for i, d in enumerate([0.25, 0.3, 0.5, 0.6, 0.9, 1.2] * 3)]
+    pauses = pd.DataFrame(rows, columns=["meeting", "speaker", "start", "end", "kind", "dur_s"])
+    clips = pd.DataFrame([("M", 0.0, 60.0)], columns=["meeting", "start", "end"])     # the first six pauses
+    sample = sample_for_listening(pauses, per_bin=2, seed=0, exclude=clips)
+    assert len(sample) == 6 and (sample.start >= 60.0).all()

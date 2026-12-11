@@ -143,9 +143,19 @@ def refine_meeting(ipus: pd.DataFrame, db: np.ndarray,
     return refined, pauses.sort_values("start").reset_index(drop=True), pd.DataFrame(diag)
 
 
-def sample_for_listening(pauses: pd.DataFrame, per_bin: int = 4, seed: int = 0) -> pd.DataFrame:
-    """A small stratified sample of internal pauses to check by ear: short, medium and long."""
+def sample_for_listening(pauses: pd.DataFrame, per_bin: int = 4, seed: int = 0,
+                         exclude: pd.DataFrame | None = None) -> pd.DataFrame:
+    """A small stratified sample of internal pauses to check by ear: short, medium and long.
+
+    ``exclude``: clips (meeting, start, end) whose pauses are left out, such as the sample kept for manual
+    annotation, so that nothing heard in this check can shape that measurement.
+    """
     p = pauses[pauses.kind == "internal"]
+    if exclude is not None and len(exclude):
+        inside = np.zeros(len(p), dtype=bool)
+        for c in exclude.itertuples():
+            inside |= ((p.meeting == c.meeting) & (p.start < c.end) & (p.end > c.start)).to_numpy()
+        p = p[~inside]
     bins = {"short (0.2-0.35 s)": (0.2, 0.35), "medium (0.35-0.7 s)": (0.35, 0.7), "long (0.7 s or more)": (0.7, np.inf)}
     out = []
     for i, (name, (lo, hi)) in enumerate(bins.items()):

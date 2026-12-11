@@ -102,9 +102,10 @@ def test_protocol_document_matches_the_code():
     from dataclasses import asdict
     from pathlib import Path
 
+    from whoseturn.annotation import ValidationConfig
     from whoseturn.pauses import PauseConfig
 
-    defaults = {**asdict(EventConfig()), **asdict(PauseConfig())}
+    defaults = {**asdict(EventConfig()), **asdict(PauseConfig()), **asdict(ValidationConfig())}
     text = Path("PROTOCOL.md").read_text(encoding="utf-8")
     quoted = re.findall(r"\| `(\w+)` \| ([0-9.]+)", text)
     assert len(quoted) >= 12

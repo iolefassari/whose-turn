@@ -1,6 +1,7 @@
 # Data
 
-Nothing in this folder is data: the corpus is downloaded by the scripts and never committed.
+Apart from the manual pause annotations to come (last section), nothing in this folder is data: the corpus is
+downloaded by the scripts and never committed.
 
 ## Sources
 
@@ -8,6 +9,7 @@ Nothing in this folder is data: the corpus is downloaded by the scripts and neve
 |---|---|---|---|
 | Reference timing (who spoke when), official partition, meeting lengths | [`pyannote/AMI-diarization-setup`](https://github.com/pyannote/AMI-diarization-setup), a copy of the BUT Speech@FIT setup (Landini et al. 2022), pinned at commit `67c2d539` | repository: Apache 2.0; content derived from AMI (CC BY 4.0) | `scripts/01_get_references.py` → `data/ami_setup/` |
 | Audio: headset mix, one 16 kHz mono file per meeting, about 2 MB per minute | [AMI corpus mirror](https://groups.inf.ed.ac.uk/ami/download/), University of Edinburgh | CC BY 4.0 | `scripts/04_download_audio.py` → `audio/` |
+| Transcripts and dialogue acts (planned: words system, addressee analysis) | AMI manual annotations v1.6.2, same site | CC BY 4.0 | a later script |
 
 The AMI Meeting Corpus was created by the AMI Consortium and is distributed by the University of Edinburgh under
 the Creative Commons Attribution 4.0 licence. Cite: Carletta et al. (2006), *The AMI meeting corpus: a
@@ -44,4 +46,8 @@ someone's pause can mask that pause in the headset mix; this makes the pause det
 ## What is redistributed here
 
 Only derived summary tables and figures in `results/` (CC BY 4.0, with the attribution above). No audio, no
-transcripts, no annotation files.
+transcripts, no AMI annotation files.
+
+The manual pause annotations made for this project (Praat TextGrids of the clips sampled by
+`scripts/06_annotation_sample.py`, with their `manifest.csv`) will be added under `data/pause_annotation/`, under
+CC BY 4.0. The clips themselves are not: they can be cut again from the corpus with the manifest.
