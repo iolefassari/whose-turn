@@ -1,0 +1,15 @@
+quantity,value
+IPU ends,75384.0
+  not an event: under 1 s of speech in the last 2 s,29994.0
+  not an event: someone else speaking in the last second,25933.0
+  not an event: no 0.2 s of silence from everyone,2172.0
+pause events,17285.0
+  no clean label: next speech after more than 3 s,1844.0
+  no clean label: next speaker says under 1 s in 2 s,3869.0
+  no clean label: overlap in the first second,2100.0
+clean hold,4730.0
+  hold: median silence (s),1.4
+  hold: share with silence under 1 s,0.167
+clean shift,4742.0
+  shift: median silence (s),0.69
+  shift: share with silence under 1 s,0.683

@@ -1,0 +1,12 @@
+# downloaded data and audio are never committed (see data/README.md for how to get them)
+data/ami_setup/
+audio/
+runs/
+*.wav
+*.zip
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+# Office lock files (e.g. a CSV open in Excel)
+~$*

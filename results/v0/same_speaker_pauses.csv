@@ -1,0 +1,6 @@
+silence between one speaker's consecutive segments,n,share
+< 0.2 s,100,0.0013
+0.2 to 0.5 s,455,0.0061
+0.5 to 1 s,2138,0.0286
+1 to 2 s,16091,0.2149
+2 s or more,56081,0.7491

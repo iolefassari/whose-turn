@@ -1,0 +1,4 @@
+split,meetings,groups,hours,speakers,speakers_shared_with_other_splits
+train,136,28,80.7,152,0
+dev,18,3,9.7,21,0
+test,16,4,9.1,16,0

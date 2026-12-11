@@ -1,0 +1,6 @@
+floor transfer,n,share
+overlap (onset before the previous speaker stops),13730.0,0.4861
+gap under 0.2 s,1988.0,0.0704
+gap of 0.2 to 1 s,6237.0,0.2208
+gap of 1 s or more,6292.0,0.2227
+median offset (s),0.04,
