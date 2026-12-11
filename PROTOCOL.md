@@ -78,8 +78,9 @@ above) were set before any real audio was analysed; no annotated pause has been 
 - **Annotation**, blind to the detector's output, by a phonetically trained annotator in Praat. The whole of each
   clip is annotated, including the stretches where the detector reports nothing, so that missed pauses can be
   counted: every interval of about 100 ms or more in which the person produces no speech sound, labelled `p`
-  (silent), `b` (audible breath), `o` (someone else's non-speech sound, or noise) or `x` (cannot tell; left out of
-  the scores). Filled pauses are speech. The full rules go into the sample folder (`ANNOTATION_RULES` in
+  (silent), `b` (audible breath), `o` (someone else's sound, such as laughter, a cough or a backchannel like *mm*,
+  or noise) or `x` (cannot tell; left out of the scores). Filled pauses, *mm* included, are speech when the person
+  makes them: they end the pause. The full rules go into the sample folder (`ANNOTATION_RULES` in
   `annotation.py`).
 - **Matching rule** (`scripts/07_score_annotation.py`), fixed before the annotation:
   1. pauses on both sides count from `min_pause_s` up; pauses closer than `edge_s` to a clip edge, or overlapping
@@ -281,3 +282,6 @@ only its final lengthening, so a change could not be attributed to final lengthe
   10).
 - **0.3.1** (11 December 2026). The audio comes from the copy on Hugging Face, because the Edinburgh server
   answered with errors; same files, identified meeting by meeting (section 2). No definition changes.
+- **0.3.2** (11 December 2026, before the annotation). Annotation rule made explicit after the listening check: an
+  *mm* by the person is speech and ends the pause; the same sound from someone else, while the person is silent,
+  belongs to a pause labelled `o` (section 3).

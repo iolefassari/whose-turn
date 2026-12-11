@@ -71,7 +71,7 @@ def test_annotation_sample_and_scores(tmp_path, capsys):
     # S1 talks alone 1.0-6.2 s; S2 alone 8.0-9.85, 10.65-12.0 and 13.0-16.0 (S1 talks over the middle)
     assert manifest[["speaker", "start", "end"]].values.tolist() == [
         ["S1", 1.0, 6.2], ["S2", 8.0, 9.85], ["S2", 10.65, 12.0], ["S2", 13.0, 16.0]]
-    assert (folder / "README.txt").exists()
+    assert (folder / "README.txt").exists() and (folder / "annotate.praat").exists()
     for c in manifest.itertuples():
         info = sf.info(str(folder / f"{c.clip_id}.wav"))
         assert abs(info.duration - c.dur_s) < 0.001

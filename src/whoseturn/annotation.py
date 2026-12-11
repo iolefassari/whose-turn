@@ -402,17 +402,60 @@ Each clip is a stretch in which, according to the reference, one person and nobo
 The output of the pause detector is deliberately not included: annotate without looking at it.
 
 In Praat: Open > Read from file... the WAV and the TextGrid with the same name; select both; View & Edit.
+Or let annotate.praat open the clips one after the other: Praat > Open Praat script... > annotate.praat >
+Run; it saves each TextGrid when you click, and can start again from any clip.
+
 Go through the whole clip. In the tier "pause", mark every interval of about 100 ms or more in which that
 person produces no speech sound, wherever it is, with one of these labels:
 
   p   silent pause
   b   pause with an audible breath
-  o   pause in which someone else makes a non-speech sound (laughter, a cough) or there is noise
+  o   pause in which someone else makes a sound (laughter, a cough, a backchannel such as "mm")
+      or there is noise
   x   cannot tell whether the person is speaking: this stretch is left out of the scores
 
-Filled pauses (uh, um), lengthened sounds and very quiet speech are speech, not pauses. Put each boundary
-where the speech sound stops or starts again, using waveform and spectrogram. Mark silences at the very
-start or end of a clip too. Leave everything else empty.
+Filled pauses (uh, um, mm), lengthened sounds and very quiet speech are speech, not pauses. An "mm" by the
+person ends the pause; the same sound from someone else, while the person is silent, does not: that pause is
+labelled o. Put each boundary where the speech sound stops or starts again, using waveform and spectrogram.
+Mark silences at the very start or end of a clip too. Leave everything else empty.
 
 Save with File > Save TextGrid as text file..., keeping the file name (clip01.TextGrid, ...).
+"""
+
+ANNOTATION_PRAAT_SCRIPT = """\
+# Opens the clips of this folder one after the other in Praat's TextGrid editor and saves each TextGrid
+# when you click. Run it from this folder: Praat > Open Praat script... > annotate.praat > Run.
+form Annotate the pause clips
+    natural First_clip 1
+endform
+list = Create Strings as file list: "clips", "clip*.TextGrid"
+Sort
+n = Get number of strings
+i = first_clip
+stop = 0
+while i <= n and stop = 0
+    selectObject: list
+    file$ = Get string: i
+    name$ = file$ - ".TextGrid"
+    sound = Read from file: name$ + ".wav"
+    grid = Read from file: name$ + ".TextGrid"
+    selectObject: sound, grid
+    View & Edit
+    beginPause: "Clip " + string$ (i) + " of " + string$ (n) + ": " + name$
+        comment: "Mark the pauses in the tier ""pause"" (p, b, o, x), then click below."
+    clicked = endPause: "Save, next clip", "Save and stop", 1
+    selectObject: grid
+    Save as text file: name$ + ".TextGrid"
+    removeObject: sound, grid
+    if clicked = 2
+        stop = 1
+    endif
+    i = i + 1
+endwhile
+removeObject: list
+if stop = 1
+    writeInfoLine: "Saved up to clip ", i - 1, ". Next time, start from clip ", i, "."
+else
+    writeInfoLine: "All ", n, " clips saved."
+endif
 """

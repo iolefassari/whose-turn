@@ -9,6 +9,7 @@ Writes to <run>/annotation/:
   clipNN.wav, clipNN.TextGrid   one pair per clip
   manifest.csv                  where each clip comes from (meeting, speaker, start and end in the meeting)
   README.txt                    the annotation rules
+  annotate.praat                a Praat script that opens the clips one after the other
 
 A second, fresh sample (needed only if the detector is revised after the first one) is drawn with
 --seed 1 --exclude <first manifest.csv> --out-name annotation2.
@@ -20,8 +21,8 @@ from pathlib import Path
 import pandas as pd
 import soundfile as sf
 
-from whoseturn.annotation import (ANNOTATION_RULES, TIER, ValidationConfig, sample_stretches, solo_stretches,
-                                  write_textgrid)
+from whoseturn.annotation import (ANNOTATION_PRAAT_SCRIPT, ANNOTATION_RULES, TIER, ValidationConfig, sample_stretches,
+                                  solo_stretches, write_textgrid)
 from whoseturn.audio import PILOT, audio_path
 from whoseturn.events import EventConfig
 from whoseturn.intervals import bridge
@@ -65,6 +66,7 @@ def main():
         write_textgrid(out / f"{c.clip_id}.TextGrid", round(len(wav) / sr, 6), {TIER: []})
     sample.to_csv(out / "manifest.csv", index=False)
     (out / "README.txt").write_text(ANNOTATION_RULES, encoding="utf-8")
+    (out / "annotate.praat").write_text(ANNOTATION_PRAAT_SCRIPT, encoding="utf-8")
     print(f"{len(sample)} clips from {sample.speaker.nunique()} speakers, {sample.dur_s.sum() / 60:.1f} minutes "
           f"of speech -> {out}")
 
