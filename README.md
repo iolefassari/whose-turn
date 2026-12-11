@@ -210,7 +210,7 @@ python scripts/01_get_references.py         # a few MB of text from GitHub
 python scripts/02_describe_references.py    # results/v0: partition, pauses, floor transfers
 python scripts/03_next_speaker_baselines.py # results/v0: task B without audio
 
-python scripts/04_download_audio.py         # pilot: four meetings, about 170 MB
+python scripts/04_download_audio.py         # pilot: four meetings (about 1 GB downloaded, 170 MB kept)
 python scripts/05_detect_pauses.py          # runs/pilot: pauses, refined units, events
 python scripts/06_annotation_sample.py      # runs/pilot/annotation: clips and empty TextGrids for Praat
 python scripts/07_score_annotation.py       # after the annotation: detector scores and the criterion

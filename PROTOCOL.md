@@ -23,7 +23,10 @@ a robot is bounded in section 5 and analysed in section 8, and the rest is a lim
   four people per meeting, recorded at three sites.
 - **Reference timing.** Who spoke when, from the BUT Speech@FIT diarization setup (words only), pinned at commit
   `67c2d539` of `pyannote/AMI-diarization-setup`. It derives from the manual annotations v1.6.2.
-- **Audio.** The headset mix (`Mix-Headset`, one 16 kHz mono file per meeting).
+- **Audio.** The headset mix (`Mix-Headset`, one 16 kHz mono file per meeting), from the copy on Hugging Face
+  prepared by the diarizers project (`diarizers-community/ami`, configuration `ihm`), with the Edinburgh mirror as
+  fallback. The copy keeps no meeting names: each meeting is identified against the reference timing, and every
+  file's length is checked against the reference.
 - **Transcripts and dialogue acts**, for the words system and the addressee analysis (sections 6 and 8): the AMI
   manual annotations v1.6.2, with word times from forced alignment. The addressee of a dialogue act is marked only
   in a small subset of meetings; how many of them are development meetings is checked before that analysis.
@@ -276,3 +279,5 @@ only its final lengthening, so a change could not be attributed to final lengthe
   lengthening is defined as the relative duration of the last word; its probes count as evidence of
   recoverability, not of use, and a manipulation of duration moves to the exploratory analyses (sections 6, 8 to
   10).
+- **0.3.1** (11 December 2026). The audio comes from the copy on Hugging Face, because the Edinburgh server
+  answered with errors; same files, identified meeting by meeting (section 2). No definition changes.

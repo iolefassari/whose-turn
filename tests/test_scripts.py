@@ -1,4 +1,5 @@
 """The audio step end to end, offline: a tiny fake corpus in the layout of the real references."""
+import io
 import runpy
 import sys
 from pathlib import Path
@@ -91,3 +92,57 @@ def test_annotation_sample_and_scores(tmp_path, capsys):
     assert scores.loc["recall: annotated pauses found", "n"] == 2
     edges = pd.read_csv(run / "validation" / "edges.csv")
     assert (edges.error_s.abs() <= 0.011).all()                 # the trimmed segment end lands on the annotated one
+
+
+def test_download_script_uses_the_hugging_face_copy(tmp_path, monkeypatch, capsys):
+    """04_download_audio.py with --source hf: the meeting is found in the copy and checked against the reference."""
+    import shutil as _shutil
+
+    import huggingface_hub
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    setup, audio = fake_corpus(tmp_path)
+    original = audio / "XS0002a.Mix-Headset.wav"
+    data = original.read_bytes()
+    original.unlink()                                       # the script has to get it back from the copy
+    ref = pd.read_csv(setup / "only_words" / "rttms" / "dev" / "XS0002a.rttm", sep=" ", header=None)
+    starts = sorted(ref[3].astype(float))
+    hub = tmp_path / "hub" / "ihm"
+    hub.mkdir(parents=True)
+    rows = [{"audio": {"bytes": data, "path": None}, "timestamps_start": starts}]
+    pq.write_table(pa.Table.from_pylist(rows), hub / "validation-00000-of-00001.parquet")
+
+    def fake_download(repo, filename, repo_type=None, local_dir=None):
+        dest = Path(local_dir) / filename
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        _shutil.copy(tmp_path / "hub" / filename, dest)
+        return str(dest)
+
+    monkeypatch.setattr(huggingface_hub, "list_repo_files", lambda *a, **k: ["ihm/validation-00000-of-00001.parquet"])
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", fake_download)
+    run_script("04_download_audio.py", "--setup", str(setup), "--audio", str(audio), "--meetings", "XS0002a",
+               "--source", "hf")
+    out = capsys.readouterr().out
+    assert "identified by segment starts (1.00)" in out and "XS0002a" in out and " ok" in out
+    assert sf.read(str(original), dtype="int16")[0].tolist() == sf.read(io.BytesIO(data), dtype="int16")[0].tolist()
+
+
+def test_download_script_falls_back_when_the_copy_is_unreachable(tmp_path, monkeypatch, capsys):
+    import huggingface_hub
+
+    setup, audio = fake_corpus(tmp_path)
+    (audio / "XS0002a.Mix-Headset.wav").rename(audio / "kept.wav")
+
+    def unreachable(*args, **kwargs):
+        raise ConnectionError("no network")
+
+    monkeypatch.setattr(huggingface_hub, "list_repo_files", unreachable)
+    monkeypatch.setattr("whoseturn.audio.download", lambda m, d, **k: (audio / "kept.wav").rename(audio_path_of(d, m)) or audio_path_of(d, m))
+    run_script("04_download_audio.py", "--setup", str(setup), "--audio", str(audio), "--meetings", "XS0002a")
+    out = capsys.readouterr().out
+    assert "could not be used" in out and "trying the Edinburgh mirror" in out and " ok" in out
+
+
+def audio_path_of(folder, meeting):
+    return Path(folder) / f"{meeting}.Mix-Headset.wav"

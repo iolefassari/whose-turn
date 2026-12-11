@@ -8,8 +8,13 @@ downloaded by the scripts and never committed.
 | what | from | licence | fetched by |
 |---|---|---|---|
 | Reference timing (who spoke when), official partition, meeting lengths | [`pyannote/AMI-diarization-setup`](https://github.com/pyannote/AMI-diarization-setup), a copy of the BUT Speech@FIT setup (Landini et al. 2022), pinned at commit `67c2d539` | repository: Apache 2.0; content derived from AMI (CC BY 4.0) | `scripts/01_get_references.py` → `data/ami_setup/` |
-| Audio: headset mix, one 16 kHz mono file per meeting, about 2 MB per minute | [AMI corpus mirror](https://groups.inf.ed.ac.uk/ami/download/), University of Edinburgh | CC BY 4.0 | `scripts/04_download_audio.py` → `audio/` |
-| Transcripts and dialogue acts (planned: words system, addressee analysis) | AMI manual annotations v1.6.2, same site | CC BY 4.0 | a later script |
+| Audio: headset mix, one 16 kHz mono file per meeting, about 2 MB per minute | the copy on Hugging Face prepared by the diarizers project ([`diarizers-community/ami`](https://huggingface.co/datasets/diarizers-community/ami), configuration `ihm`); the [AMI corpus mirror](https://groups.inf.ed.ac.uk/ami/download/) of the University of Edinburgh as fallback | CC BY 4.0 | `scripts/04_download_audio.py` → `audio/` |
+| Transcripts and dialogue acts (planned: words system, addressee analysis) | AMI manual annotations v1.6.2, University of Edinburgh | CC BY 4.0 | a later script |
+
+The copy on Hugging Face stores meetings in blocks, without their names. `scripts/04_download_audio.py`
+identifies each one by checking which meeting's reference segment starts it reproduces (and that it is not
+shorter than that meeting), prints how each was identified, and checks every file's length against the reference.
+It became the default source on 11 December 2026, when the Edinburgh server answered with errors (HTTP 503).
 
 The AMI Meeting Corpus was created by the AMI Consortium and is distributed by the University of Edinburgh under
 the Creative Commons Attribution 4.0 licence. Cite: Carletta et al. (2006), *The AMI meeting corpus: a
